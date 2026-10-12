@@ -143,13 +143,21 @@ class WidgetSmokeTests(unittest.TestCase):
     def test_manifest_has_no_personal_entity_defaults_and_all_sizes(self):
         manifest = json.loads((PLUGIN_DIR / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["supports"]["sizes"], ["xs", "sm", "md", "lg"])
+        self.assertIn("de", manifest["locales"])
         selectors = [o for o in manifest["cell_options"] if o["type"] == "select"]
         self.assertTrue(selectors)
         self.assertTrue(all(o["default"] == "" for o in selectors))
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn("export default function render(shadow, ctx)", client)
-        self.assertIn("ctx.data", client)
+        self.assertIn("ctx?.cell?.size", client)
+        self.assertIn("if (data.error)", client)
+        self.assertIn("spectra-widgets.css", client)
+        self.assertNotIn("border:", client)
+        self.assertNotRegex(client, r"#[0-9a-fA-F]{3,8}\b")
         self.assertNotIn("climate.e3_vitocal_17", client)
+        english = json.loads((PLUGIN_DIR / "strings" / "en.json").read_text(encoding="utf-8"))
+        german = json.loads((PLUGIN_DIR / "strings" / "de.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(english), set(german))
 
 
 if __name__ == "__main__":

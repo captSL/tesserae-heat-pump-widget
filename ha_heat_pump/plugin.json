@@ -3,7 +3,7 @@
   "name": "Home Assistant, Heat Pump",
   "version": "0.1.0",
   "kind": "widget",
-  "locales": ["en"],
+  "locales": ["en", "de"],
   "description": "Heat-pump status, heating and hot-water temperatures, daily electricity use, and seasonal performance from Home Assistant.",
   "icon": "ph-thermometer",
   "supports": {
