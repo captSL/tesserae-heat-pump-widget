@@ -19,13 +19,13 @@ The Compose setup is intended for local preview on Windows and publishes Tessera
 
 ### Windows-native alternative
 
-If Docker is unavailable, use a local Tesserae source checkout with its development dependencies installed. The script creates a junction from that checkout's `plugins\ha_heat_pump` to this repository's plugin directory and stores Tesserae state under this repository's ignored `data` directory:
+If Docker is unavailable, use a local Tesserae source checkout with its development dependencies installed. The script creates a junction under this repository's ignored persistent `data\marketplace\ha_heat_pump` to the plugin directory, leaving the Tesserae source checkout untouched:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-HeatPumpDev.ps1 -TesseraePath C:\path\to\tesserae
 ```
 
-The script creates the same ignored `.env` key if needed, exports it for Tesserae, and uses the checkout's `.venv` when present, otherwise `uv run`; it starts Tesserae's development server on `http://127.0.0.1:8765`. Choose another port with `-Port`. It will stop rather than overwrite an existing `plugins\ha_heat_pump` path. The junction remains after the server exits so it can be reused; remove the junction itself (not its target) from the Tesserae checkout when you no longer need this widget.
+The script creates the same ignored `.env` key if needed, exports it for Tesserae, and chooses the checkout's `.venv`, then `uv run`, then system `python` (or the Windows `py -3` launcher). It checks that the selected interpreter can import `app.main` before starting. To choose a particular interpreter explicitly, pass `-PythonPath C:\path\to\python.exe`. The server starts on `http://127.0.0.1:8765`; choose another port with `-Port`. It refuses to overwrite an existing `data\marketplace\ha_heat_pump` destination. The junction remains after the server exits so it can be reused; remove the junction itself (not its target) from this repository's `data\marketplace` when you no longer need this widget.
 
 After Home Assistant Core is configured, create a page and add the **Home Assistant, Heat Pump** widget. Select the matching entities in its widget options; entity choices are loaded from HA by domain. Optional sensors can be left unset. Use the Tesserae editor preview (or its `/_test/render` preview endpoint) to inspect the widget while developing.
 
