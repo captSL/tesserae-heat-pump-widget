@@ -1,0 +1,13 @@
+services:
+  tesserae:
+    image: ghcr.io/dmellok/tesserae:latest
+    container_name: tesserae-heat-pump-dev
+    restart: unless-stopped
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/app/data
+      - ./ha_heat_pump:/app/plugins/ha_heat_pump:ro
+    environment:
+      TESSERAE_IN_DOCKER: "1"
+      TESSERAE_SECRET_KEY: "${TESSERAE_SECRET_KEY:?Run scripts/Initialize-LocalDev.ps1 to generate the ignored .env key}"

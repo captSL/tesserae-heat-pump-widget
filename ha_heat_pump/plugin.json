@@ -1,0 +1,115 @@
+{
+  "tesserae_compat": "1.x",
+  "name": "Home Assistant, Heat Pump",
+  "version": "0.1.0",
+  "kind": "widget",
+  "locales": ["en"],
+  "description": "Heat-pump status, heating and hot-water temperatures, daily electricity use, and seasonal performance from Home Assistant.",
+  "icon": "ph-thermometer",
+  "supports": {
+    "sizes": ["xs", "sm", "md", "lg"]
+  },
+  "cell_options": [
+    {
+      "name": "heating_entity",
+      "type": "select",
+      "label": "Heating climate entity",
+      "default": "",
+      "choices_from": "heating"
+    },
+    {
+      "name": "hot_water_entity",
+      "type": "select",
+      "label": "Hot-water entity",
+      "default": "",
+      "choices_from": "hot_water"
+    },
+    {
+      "name": "compressor_entity",
+      "type": "select",
+      "label": "Compressor status entity",
+      "default": "",
+      "choices_from": "binary_sensor"
+    },
+    {
+      "name": "outdoor_entity",
+      "type": "select",
+      "label": "Outdoor temperature entity",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "flow_entity",
+      "type": "select",
+      "label": "Heating flow temperature entity",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "return_entity",
+      "type": "select",
+      "label": "Heating return temperature entity",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "buffer_entity",
+      "type": "select",
+      "label": "Buffer temperature entity (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "hot_water_temperature_entity",
+      "type": "select",
+      "label": "Hot-water tank temperature entity (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "heating_energy_entity",
+      "type": "select",
+      "label": "Heating electricity today entity (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "hot_water_energy_entity",
+      "type": "select",
+      "label": "Hot-water electricity today entity (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "overall_spf_entity",
+      "type": "select",
+      "label": "Overall seasonal performance entity (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "heating_spf_entity",
+      "type": "select",
+      "label": "Heating seasonal performance entity (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "hot_water_spf_entity",
+      "type": "select",
+      "label": "Hot-water seasonal performance entity (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "label": "Place label",
+      "default": "Heat pump"
+    }
+  ],
+  "render": {
+    "dither": "none",
+    "needs_network": false
+  }
+}
