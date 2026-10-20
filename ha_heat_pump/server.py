@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from flask import current_app
@@ -73,6 +73,67 @@ def _entity_data(
     }
 
 
+def _yesterday_data(
+    states: list[dict[str, Any]], entity_id: Any, core: Any
+) -> dict[str, Any]:
+    current = _entity_data(states, entity_id, core)
+    result = {**current, "value": None, "available": False, "error": None}
+    if not isinstance(entity_id, str) or not entity_id:
+        return result
+
+    state = _lookup(states, entity_id)
+    attrs = state.get("attributes") or {} if state else {}
+    fallback = _numeric(attrs.get("last_period"))
+    if fallback is not None:
+        result.update(value=fallback, available=True)
+        return result
+
+    try:
+        history = core.history(entity_id, hours=48)
+    except Exception as err:
+        result["error"] = core.coerce_error(err)
+        if fallback is not None:
+            result.update(value=fallback, available=True)
+        return result
+
+    samples: list[tuple[datetime, float]] = []
+    for sample in history:
+        value = _numeric(sample.get("state"))
+        timestamp = sample.get("last_changed")
+        if value is None or not isinstance(timestamp, str):
+            continue
+        try:
+            changed_at = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if changed_at.tzinfo is None:
+            changed_at = changed_at.astimezone()
+        samples.append((changed_at, value))
+
+    if samples:
+        ha_today = (
+            datetime.now(timezone.utc)
+            .astimezone(samples[-1][0].tzinfo)
+            .date()
+        )
+        yesterday = ha_today - timedelta(days=1)
+        previous_day = [
+            (changed_at, value)
+            for changed_at, value in samples
+            if changed_at.date() == yesterday
+        ]
+        if previous_day:
+            result.update(
+                value=max(previous_day, key=lambda item: item[0])[1],
+                available=True,
+            )
+            return result
+
+    if fallback is not None:
+        result.update(value=fallback, available=True)
+    return result
+
+
 def _attribute_number(attrs: dict[str, Any], *names: str) -> float | None:
     for name in names:
         number = _numeric(attrs.get(name))
@@ -131,6 +192,18 @@ def fetch(
         if compressor_status is not None
         else None
     )
+    daily_total = _entity_data(states, options.get("daily_energy_entity"), core)
+    daily_total_yesterday = _yesterday_data(
+        states, options.get("daily_energy_entity"), core
+    )
+    heating_today = _entity_data(states, options.get("heating_energy_entity"), core)
+    heating_yesterday = _yesterday_data(
+        states, options.get("heating_energy_entity"), core
+    )
+    hot_water_today = _entity_data(states, options.get("hot_water_energy_entity"), core)
+    hot_water_yesterday = _yesterday_data(
+        states, options.get("hot_water_energy_entity"), core
+    )
 
     return {
         "place": str(options.get("label") or "Heat pump"),
@@ -151,27 +224,22 @@ def fetch(
         "temperatures": {
             key: _entity_data(states, options.get(option), core)
             for key, option in (
-                ("outdoor", "outdoor_entity"),
                 ("flow", "flow_entity"),
                 ("return", "return_entity"),
-                ("buffer", "buffer_entity"),
                 ("hot_water", "hot_water_temperature_entity"),
             )
         },
         "energy": {
-            "heating_today": _entity_data(
-                states, options.get("heating_energy_entity"), core
-            ),
-            "hot_water_today": _entity_data(
-                states, options.get("hot_water_energy_entity"), core
-            ),
+            "daily_total": daily_total,
+            "daily_total_yesterday": daily_total_yesterday,
+            "heating_today": heating_today,
+            "heating_yesterday": heating_yesterday,
+            "hot_water_today": hot_water_today,
+            "hot_water_yesterday": hot_water_yesterday,
         },
         "seasonal_spf": {
-            key: _entity_data(states, options.get(option), core)
-            for key, option in (
-                ("overall", "overall_spf_entity"),
-                ("heating", "heating_spf_entity"),
-                ("hot_water", "hot_water_spf_entity"),
+            "overall": _entity_data(
+                states, options.get("overall_spf_entity"), core
             )
         },
         "_fetched_at": int(time.time()),
