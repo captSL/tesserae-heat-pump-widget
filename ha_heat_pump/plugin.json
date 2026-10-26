@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "kind": "widget",
   "locales": ["en", "de"],
-  "description": "Heat-pump status, heating and hot-water temperatures, daily electricity use, and seasonal performance from Home Assistant.",
+  "description": "Heat-pump status, heating and hot-water temperatures, daily electricity use, and overall seasonal performance from Home Assistant.",
   "icon": "ph-thermometer",
   "supports": {
     "sizes": ["xs", "sm", "md", "lg"]
@@ -32,13 +32,6 @@
       "choices_from": "binary_sensor"
     },
     {
-      "name": "outdoor_entity",
-      "type": "select",
-      "label": "Outdoor temperature entity",
-      "default": "",
-      "choices_from": "sensor"
-    },
-    {
       "name": "flow_entity",
       "type": "select",
       "label": "Heating flow temperature entity",
@@ -53,13 +46,6 @@
       "choices_from": "sensor"
     },
     {
-      "name": "buffer_entity",
-      "type": "select",
-      "label": "Buffer temperature entity (optional)",
-      "default": "",
-      "choices_from": "sensor"
-    },
-    {
       "name": "hot_water_temperature_entity",
       "type": "select",
       "label": "Hot-water tank temperature entity (optional)",
@@ -69,14 +55,21 @@
     {
       "name": "heating_energy_entity",
       "type": "select",
-      "label": "Heating electricity today entity (optional)",
+      "label": "Heating daily electricity counter (optional)",
+      "default": "",
+      "choices_from": "sensor"
+    },
+    {
+      "name": "daily_energy_entity",
+      "type": "select",
+      "label": "Total daily electricity counter (optional)",
       "default": "",
       "choices_from": "sensor"
     },
     {
       "name": "hot_water_energy_entity",
       "type": "select",
-      "label": "Hot-water electricity today entity (optional)",
+      "label": "Hot-water daily electricity counter (optional)",
       "default": "",
       "choices_from": "sensor"
     },
@@ -84,20 +77,6 @@
       "name": "overall_spf_entity",
       "type": "select",
       "label": "Overall seasonal performance entity (optional)",
-      "default": "",
-      "choices_from": "sensor"
-    },
-    {
-      "name": "heating_spf_entity",
-      "type": "select",
-      "label": "Heating seasonal performance entity (optional)",
-      "default": "",
-      "choices_from": "sensor"
-    },
-    {
-      "name": "hot_water_spf_entity",
-      "type": "select",
-      "label": "Hot-water seasonal performance entity (optional)",
       "default": "",
       "choices_from": "sensor"
     },

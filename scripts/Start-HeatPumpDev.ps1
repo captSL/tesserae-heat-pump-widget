@@ -31,8 +31,16 @@ $env:TESSERAE_SECRET_KEY = $Matches["key"]
 if (-not (Test-Path -LiteralPath (Join-Path $checkout "app\main.py"))) {
     throw "TesseraePath must point to a Tesserae source checkout containing app\main.py."
 }
-if (Test-Path -LiteralPath $pluginTarget) {
-    throw "A ha_heat_pump path already exists in the persistent marketplace directory: $pluginTarget. Remove or rename it before linking this plugin."
+$pluginLinkExists = Test-Path -LiteralPath $pluginTarget
+if ($pluginLinkExists) {
+    $existingPluginPath = Get-Item -Force -LiteralPath $pluginTarget
+    if (-not ($existingPluginPath.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+        throw "A ha_heat_pump path already exists in the persistent marketplace directory and is not a junction: $pluginTarget. Refusing to overwrite it."
+    }
+    $existingTarget = (Resolve-Path -LiteralPath $existingPluginPath.Target).Path
+    if ($existingTarget -ine $pluginSource) {
+        throw "The existing ha_heat_pump junction points to a different source: $existingTarget. Refusing to overwrite it."
+    }
 }
 if ($PythonPath) {
     if (Test-Path -LiteralPath $PythonPath) {
@@ -83,7 +91,9 @@ try {
     }
 
     New-Item -ItemType Directory -Path $marketplacePath -Force | Out-Null
-    New-Item -ItemType Junction -Path $pluginTarget -Target $pluginSource | Out-Null
+    if (-not $pluginLinkExists) {
+        New-Item -ItemType Junction -Path $pluginTarget -Target $pluginSource | Out-Null
+    }
 
     & $pythonCommand @pythonArgs -m app.main --dev --host 127.0.0.1 --port $Port
 }

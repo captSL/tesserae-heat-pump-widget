@@ -31,16 +31,16 @@ After Home Assistant Core is configured, create a page and add the **Home Assist
 
 ## Widget fields
 
-The widget reads all HA states in one Core `get_states()` request. Entity IDs are selected locally in the widget options and are not embedded as defaults. Missing, `unknown`, and `unavailable` entities produce blank values rather than breaking the render.
+The widget reads all HA states in one Core `get_states()` request. For yesterday's energy values it first uses each configured daily counter's `last_period` attribute; when that is unavailable, it falls back to the latest Home Assistant history sample from the previous local day. Select the daily total, heating, and hot-water daily counters in the widget options (the hot-water counter must expose its own `last_period`); do not select sensors that only report current-day ViCare values. Entity IDs are selected locally and are not embedded as defaults. Yesterday's readings appear in lighter, parenthesized text after their corresponding current values; no separate yesterday entities need configuration. The total is shown on the left under “Electricity today”; heating and hot-water values are stacked on its right. Missing, `unknown`, and `unavailable` entities produce blank values rather than breaking the render.
 
 | Display | Suggested Home Assistant entity |
 | --- | --- |
 | Heating mode / target / current | `climate` |
 | Hot-water mode / target / current | `water_heater` |
 | Compressor activity | `binary_sensor` |
-| Outdoor, flow, return, buffer and tank temperatures | `sensor` |
-| Today's heating and hot-water electricity | `sensor` |
-| Overall, heating and hot-water seasonal SPF | `sensor` |
+| Flow, return and hot-water tank temperatures | `sensor` |
+| Total daily electricity, plus heating and hot-water daily electricity | `sensor` |
+| Overall seasonal SPF | `sensor` |
 
 ## Tests
 
