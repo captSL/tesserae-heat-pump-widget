@@ -16,6 +16,7 @@ PLUGIN_DIR = Path(__file__).resolve().parents[1]
 def _load_server():
     flask = types.ModuleType("flask")
     flask.current_app = None
+    flask.g = SimpleNamespace()
     app = types.ModuleType("app")
     app.__path__ = []
     timezone = types.ModuleType("app.tz_resolve")
@@ -55,6 +56,7 @@ class FakeCore:
         self.states_error = states_error
         self.history_error = history_error
         self.history_calls = []
+        self.choice_calls = []
 
     def get_states(self):
         if self.states_error:
@@ -62,6 +64,7 @@ class FakeCore:
         return self.states
 
     def entity_choices(self, domains):
+        self.choice_calls.append(domains)
         return [{"value": domains[0] + ".example", "label": domains[0]}]
 
     @staticmethod
@@ -283,7 +286,10 @@ class WidgetSmokeTests(unittest.TestCase):
 
     def test_entity_choices_are_domain_scoped(self):
         core = FakeCore()
-        with patch.object(server, "current_app", _app_for(core)):
+        with (
+            patch.object(server, "current_app", _app_for(core)),
+            patch.object(server, "g", SimpleNamespace()),
+        ):
             self.assertEqual(server.choices("heating")[0]["value"], "climate.example")
             self.assertEqual(
                 server.choices("hot_water")[0]["value"], "water_heater.example"
@@ -292,6 +298,25 @@ class WidgetSmokeTests(unittest.TestCase):
                 server.choices("binary_sensor")[0]["value"], "binary_sensor.example"
             )
             self.assertEqual(server.choices("unknown"), [])
+
+    def test_entity_choices_are_reused_per_domain_during_editor_request(self):
+        core = FakeCore()
+        with (
+            patch.object(server, "current_app", _app_for(core)),
+            patch.object(server, "g", SimpleNamespace()),
+        ):
+            first = server.choices("sensor")
+            second = server.choices("sensor")
+
+        with (
+            patch.object(server, "current_app", _app_for(core)),
+            patch.object(server, "g", SimpleNamespace()),
+        ):
+            next_request = server.choices("sensor")
+
+        self.assertEqual(first, second)
+        self.assertEqual(next_request, first)
+        self.assertEqual(core.choice_calls, [("sensor",), ("sensor",)])
 
     def test_manifest_and_locales_define_defaults_capabilities_and_modes(self):
         manifest = json.loads((PLUGIN_DIR / "plugin.json").read_text(encoding="utf-8"))

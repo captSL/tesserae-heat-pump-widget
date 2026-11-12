@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timedelta
 from typing import Any
 
-from flask import current_app
+from flask import current_app, g
 
 from app.tz_resolve import app_timezone
 
@@ -18,7 +18,7 @@ def _core() -> Any:
 
 
 def choices(name: str) -> list[dict[str, str]]:
-    """Return entity choices scoped to the option's Home Assistant domain."""
+    """Return request-cached entity choices for the option's HA domain."""
     domains = {
         "heating": ("climate",),
         "hot_water": ("water_heater",),
@@ -26,9 +26,16 @@ def choices(name: str) -> list[dict[str, str]]:
         "sensor": ("sensor",),
     }
     core = _core()
-    if core is not None and name in domains:
-        return core.entity_choices(domains=domains[name])
-    return []
+    if core is None or name not in domains:
+        return []
+
+    cache = getattr(g, "_ha_heat_pump_entity_choices", None)
+    if cache is None:
+        cache = {}
+        g._ha_heat_pump_entity_choices = cache
+    if name not in cache:
+        cache[name] = core.entity_choices(domains=domains[name])
+    return cache[name]
 
 
 def _numeric(value: Any) -> float | None:
