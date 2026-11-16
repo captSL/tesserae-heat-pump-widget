@@ -102,6 +102,13 @@ class WidgetSmokeTests(unittest.TestCase):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn('.hp[class*="hp-fragment-"] { --radius-1: 0px; }', client)
 
+    def test_readings_use_widget_locale_and_weight_fallbacks(self):
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn('const locale = ctx?.locale || "en";', client)
+        self.assertIn("new Intl.NumberFormat(locale || \"en\"", client)
+        self.assertIn("font-weight: var(--fw-black, 900)", client)
+        self.assertIn("font-weight: var(--fw-bold, 800)", client)
+
     def test_compressor_fragment_keeps_green_surface_and_white_text(self):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn(

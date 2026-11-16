@@ -8,19 +8,19 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function formatReading(reading, fallbackUnit = "", t) {
+function formatReading(reading, fallbackUnit = "", t, locale = "en") {
   const value = reading?.value;
   if (value === null || value === undefined || !Number.isFinite(Number(value))) {
     return escapeHtml(t("not_available", "N/A"));
   }
   const unit = reading.unit || fallbackUnit;
-  const formatted = new Intl.NumberFormat(undefined, {
+  const formatted = new Intl.NumberFormat(locale || "en", {
     maximumFractionDigits: 1,
   }).format(Number(value));
   return `${escapeHtml(formatted)}${unit ? ` ${escapeHtml(unit)}` : ""}`;
 }
 
-function energyReading(label, current, yesterday, index, t, showYesterday) {
+function energyReading(label, current, yesterday, index, t, showYesterday, locale) {
   const yesterdayValue = yesterday?.value;
   const hasYesterday = yesterdayValue !== null
     && yesterdayValue !== undefined
@@ -28,14 +28,14 @@ function energyReading(label, current, yesterday, index, t, showYesterday) {
   const yesterdayMarkup = !showYesterday
     ? ""
     : hasYesterday
-    ? `<span class="hp-yesterday">${escapeHtml(t("yesterday", "Yesterday"))}: ${formatReading(yesterday, "kWh", t)}</span>`
+    ? `<span class="hp-yesterday">${escapeHtml(t("yesterday", "Yesterday"))}: ${formatReading(yesterday, "kWh", t, locale)}</span>`
     : yesterday?.error
       ? `<span class="hp-yesterday">${escapeHtml(t("history_unavailable", "Yesterday unavailable"))}</span>`
     : "";
   return `
     <div class="hp-energy-card hp-energy-${index}">
       <span class="hp-energy-label">${escapeHtml(label)}</span>
-      <strong>${formatReading(current, "kWh", t)}</strong>
+      <strong>${formatReading(current, "kWh", t, locale)}</strong>
       ${yesterdayMarkup}
     </div>`;
 }
@@ -77,6 +77,7 @@ function temperatureGauge(reading, label, accent) {
 export default function render(shadow, ctx) {
   const data = ctx?.data ?? {};
   const t = ctx?.t || ((key, fallback) => fallback ?? key);
+  const locale = ctx?.locale || "en";
   const fragment = ctx?.fragment || ctx?.cell?.fragment || "full";
   const size = ["xs", "sm", "md", "lg"].includes(ctx?.cell?.size) ? ctx.cell.size : "md";
   const place = data.place && data.place !== "Heat pump"
@@ -148,7 +149,7 @@ export default function render(shadow, ctx) {
   ].filter(({ current, yesterday }) => current?.name || current?.value != null || yesterday?.value != null);
   const energyCards = Object.fromEntries(energyItems.map(({ label, current, yesterday, index }) => [
     index,
-    energyReading(label, current, yesterday, index, t, showYesterday),
+    energyReading(label, current, yesterday, index, t, showYesterday, locale),
   ]));
   const details = energyItems.length
     ? Object.values(energyCards).join("")
@@ -163,7 +164,7 @@ export default function render(shadow, ctx) {
             <span class="hp-reading-label">${escapeHtml(t("heating_temperature", "Heating"))}</span>
             ${modeIndicator(heatingMode.mode, t("heating_mode", "Heating mode"), t)}
           </div>
-          <strong class="hp-reading-value">${formatReading(heating, "°C", t)}</strong>
+          <strong class="hp-reading-value">${formatReading(heating, "°C", t, locale)}</strong>
         </div>
         ${size === "lg" || (fragment === "heating" && showTemperatureGauge) ? temperatureGauge(heating, t("heating_temperature", "Heating"), "--accent-1") : ""}
       </div>`);
@@ -177,7 +178,7 @@ export default function render(shadow, ctx) {
             <span class="hp-reading-label">${escapeHtml(size === "xs" ? t("water", "Water") : t("hot_water_temperature", "Hot water"))}</span>
             ${modeIndicator(hotWaterMode.mode, t("hot_water_mode", "Hot-water mode"), t)}
           </div>
-          <strong class="hp-reading-value">${formatReading(hotWater, "°C", t)}</strong>
+          <strong class="hp-reading-value">${formatReading(hotWater, "°C", t, locale)}</strong>
         </div>
         ${size === "lg" || (fragment === "hot_water" && showTemperatureGauge) ? temperatureGauge(hotWater, t("hot_water_temperature", "Hot water"), "--accent-2") : ""}
       </div>`);
@@ -217,9 +218,9 @@ export default function render(shadow, ctx) {
     .hp-hero-lockup { min-width: max-content; flex: 0 0 auto; }
     .hp-hero-spf { display: none; min-width: 0; margin-left: auto; text-align: right; }
     .hp-hero-spf .hp-hero-label, .hp-hero-spf-value { display: block; }
-    .hp-hero-spf-value { color: var(--text-primary); font-size: var(--fs-jumbo); font-weight: var(--fw-black); font-variant-numeric: tabular-nums; line-height: var(--lh-tight); }
-    .hp-hero-label { color: var(--text-muted); font-size: var(--fs-label); font-weight: var(--fw-bold); }
-    .hp-state { overflow: visible; font-size: var(--fs-jumbo); font-weight: var(--fw-black); line-height: var(--lh-tight); white-space: nowrap; }
+    .hp-hero-spf-value { color: var(--text-primary); font-size: var(--fs-jumbo); font-weight: var(--fw-black, 900); font-variant-numeric: tabular-nums; line-height: var(--lh-tight); }
+    .hp-hero-label { color: var(--text-muted); font-size: var(--fs-label); font-weight: var(--fw-bold, 800); }
+    .hp-state { overflow: visible; font-size: var(--fs-jumbo); font-weight: var(--fw-black, 900); line-height: var(--lh-tight); white-space: nowrap; }
     .hp-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
     .hp-readings--single .hp-reading--full { grid-column: 1 / -1; }
     .hp-reading {
@@ -240,25 +241,25 @@ export default function render(shadow, ctx) {
     .hp-reading-mode { display: none; width: 0.65em; height: 0.65em; flex: 0 0 auto; border-radius: 50%; background: var(--surface-sunken); }
     .hp-reading-mode i { display: block; width: 100%; height: 100%; border-radius: inherit; }
     .hp-reading-mode-label { display: none; }
-    .hp-reading-label, .hp-energy-label { color: var(--text-muted); font-size: var(--fs-label); font-weight: var(--fw-bold); }
-    .hp-reading-value { overflow: hidden; color: var(--text-primary); font-size: clamp(var(--fs-lead), 5cqw, var(--fs-display)); font-weight: var(--fw-black); line-height: var(--lh-tight); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .hp-reading-label, .hp-energy-label { color: var(--text-muted); font-size: var(--fs-label); font-weight: var(--fw-bold, 800); }
+    .hp-reading-value { overflow: hidden; color: var(--text-primary); font-size: clamp(var(--fs-lead), 5cqw, var(--fs-display)); font-weight: var(--fw-black, 900); line-height: var(--lh-tight); text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .hp-temperature-gauge { display: none; flex-direction: column; gap: var(--space-1); width: 100%; }
     .hp-temperature-track { height: var(--space-2); overflow: hidden; border-radius: var(--radius-1); background: var(--surface-sunken); }
     .hp-temperature-fill { display: block; height: 100%; border-radius: inherit; }
-    .hp-temperature-scale { display: flex; justify-content: space-between; color: var(--text-muted); font-size: var(--fs-caption); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+    .hp-temperature-scale { display: flex; justify-content: space-between; color: var(--text-muted); font-size: var(--fs-caption); font-weight: var(--fw-bold, 800); font-variant-numeric: tabular-nums; }
     .hp-current-power { display: none; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-1); background: var(--accent-3-soft); }
     .hp-current-power .ph-bold { color: var(--accent-3); font-size: var(--icon-md); }
     .hp-power-lockup { display: flex; min-width: 0; flex-direction: column; gap: var(--space-1); }
-    .hp-power-value { font-size: var(--fs-lead); font-weight: var(--fw-black); font-variant-numeric: tabular-nums; }
+    .hp-power-value { font-size: var(--fs-lead); font-weight: var(--fw-black, 900); font-variant-numeric: tabular-nums; }
     .hp-energy-details { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
     .hp-daily-total { display: none; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-1); background: var(--surface-sunken); }
-    .hp-daily-total-value { color: var(--text-primary); font-size: var(--fs-lead); font-weight: var(--fw-black); font-variant-numeric: tabular-nums; }
+    .hp-daily-total-value { color: var(--text-primary); font-size: var(--fs-lead); font-weight: var(--fw-black, 900); font-variant-numeric: tabular-nums; }
     .hp-energy-card { display: flex; min-width: 0; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-1); }
     .hp-energy-total { background: var(--accent-3-soft); }
     .hp-energy-heating { background: var(--accent-1-soft); }
     .hp-energy-water { background: var(--accent-4-soft); }
-    .hp-energy-card strong { color: var(--text-primary); font-size: var(--fs-lead); font-weight: var(--fw-black); font-variant-numeric: tabular-nums; }
-    .hp-yesterday { color: var(--text-muted); font-size: var(--fs-caption); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+    .hp-energy-card strong { color: var(--text-primary); font-size: var(--fs-lead); font-weight: var(--fw-black, 900); font-variant-numeric: tabular-nums; }
+    .hp-yesterday { color: var(--text-muted); font-size: var(--fs-caption); font-weight: var(--fw-bold, 800); font-variant-numeric: tabular-nums; }
     .hp-no-energy { grid-column: 1 / -1; margin: 0; }
     .hp-xs .hp-body, .hp-sm .hp-body { gap: var(--space-2); }
     .hp-xs .hp-hero { gap: var(--space-3); padding: var(--space-2) var(--space-3); }
@@ -305,7 +306,7 @@ export default function render(shadow, ctx) {
       background: none;
       color: var(--text-secondary);
       font-size: var(--fs-label);
-      font-weight: var(--fw-bold);
+      font-weight: var(--fw-bold, 800);
       text-align: right;
     }
     .hp-lg .hp-reading-mode i { width: 0.65em; height: 0.65em; }
@@ -330,7 +331,7 @@ export default function render(shadow, ctx) {
       </div>
       ${showOverallSpf ? `<div class="hp-hero-spf">
         <span class="hp-hero-label">${escapeHtml(t("overall_spf", "Overall SPF"))}</span>
-        <strong class="hp-hero-spf-value">${formatReading(overallSpf, "", t)}</strong>
+        <strong class="hp-hero-spf-value">${formatReading(overallSpf, "", t, locale)}</strong>
       </div>` : ""}
     </div>`;
   const powerMarkup = `
@@ -338,13 +339,13 @@ export default function render(shadow, ctx) {
       <i class="ph-bold ph-lightning" aria-hidden="true"></i>
       <div class="hp-power-lockup">
         <span class="hp-energy-label">${escapeHtml(t("current_consumption", "Current consumption"))}</span>
-        <strong class="hp-power-value">${formatReading(power, "W", t)}</strong>
+        <strong class="hp-power-value">${formatReading(power, "W", t, locale)}</strong>
       </div>
     </div>`;
   const energyMarkup = `
     <div class="hp-daily-total">
       <span class="hp-energy-label">${escapeHtml(t("electricity_today", "Electricity today"))}</span>
-      <strong class="hp-daily-total-value">${formatReading(dailyTotal, "kWh", t)}</strong>
+      <strong class="hp-daily-total-value">${formatReading(dailyTotal, "kWh", t, locale)}</strong>
     </div>
     <div class="hp-energy-details" aria-label="${escapeHtml(t("energy_details", "Daily electricity use"))}">
       ${details}
