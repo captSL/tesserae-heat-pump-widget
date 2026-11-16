@@ -190,7 +190,9 @@ export default function render(shadow, ctx) {
     .hp { container: heat-pump / size; color: var(--text-primary); }
     .hp-body { gap: var(--space-3); overflow: hidden; }
     .hp-fragment-content { width: 100%; height: 100%; box-sizing: border-box; }
-    .hp-fragment-compressor .hp-hero { width: 100%; height: 100%; box-sizing: border-box; }
+    .hp-fragment-compressor .hp-hero { width: 100%; height: 100%; box-sizing: border-box; color: #fff; background: var(--accent-3); }
+    .hp-fragment-compressor .hp-hero .hp-hero-label,
+    .hp-fragment-compressor .hp-hero .hp-hero-spf-value { color: #fff; }
     .hp-fragment-total_energy .hp-energy-card,
     .hp-fragment-heating_energy .hp-energy-card,
     .hp-fragment-hot_water_energy .hp-energy-card { display: flex; width: 100%; height: 100%; box-sizing: border-box; }
