@@ -1,6 +1,7 @@
 # Tesserae Home Assistant Heat Pump Widget
 
 An independent Tesserae 1.x widget for monitoring a Home Assistant heat pump. It displays compressor status, heating and hot-water temperatures and modes, current power, today's energy totals, optional yesterday comparisons, and overall seasonal performance (SPF).
+Canvas fragments render edge-to-edge; the full widget retains the standard widget padding.
 
 ## Requirements and capabilities
 
