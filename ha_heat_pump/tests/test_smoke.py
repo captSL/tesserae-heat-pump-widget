@@ -94,6 +94,10 @@ class WidgetSmokeTests(unittest.TestCase):
         with patch.object(server, "current_app", _app_for(core)):
             return server.fetch(options or {}, {}, ctx={})
 
+    def test_fragment_roots_bleed_to_their_bounds(self):
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn("`is-bleed hp-fragment-${fragment}`", client)
+
     def test_fetch_maps_entities_and_daily_period_counters(self):
         core = FakeCore(
             [

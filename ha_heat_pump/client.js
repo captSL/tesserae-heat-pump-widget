@@ -369,11 +369,14 @@ export default function render(shadow, ctx) {
   const content = fragment === "full"
     ? fullMarkup
     : `<div class="w-body status-body hp-body hp-fragment-content">${fragmentBody ?? ""}</div>`;
+  const fragmentClasses = fragment === "full"
+    ? ""
+    : `is-bleed hp-fragment-${fragment}`;
 
   shadow.innerHTML = `
     ${stylesheet}
     <style>${layout}</style>
-    <div class="w hp hp-${size} ${fragment === "full" ? "" : `hp-fragment-${fragment}`}" data-widget="ha_heat_pump">
+    <div class="w hp hp-${size} ${fragmentClasses}" data-widget="ha_heat_pump">
       ${content}
     </div>`;
 }
