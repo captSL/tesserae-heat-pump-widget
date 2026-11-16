@@ -98,6 +98,19 @@ class WidgetSmokeTests(unittest.TestCase):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn("`is-bleed hp-fragment-${fragment}`", client)
 
+    def test_compressor_fragment_keeps_green_surface_and_white_text(self):
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn(
+            ".hp-fragment-compressor .hp-hero { width: 100%; height: 100%; "
+            "box-sizing: border-box; color: #fff; background: var(--accent-3); }",
+            client,
+        )
+        self.assertIn(
+            ".hp-fragment-compressor .hp-hero .hp-hero-label,\n"
+            "    .hp-fragment-compressor .hp-hero .hp-hero-spf-value { color: #fff; }",
+            client,
+        )
+
     def test_fetch_maps_entities_and_daily_period_counters(self):
         core = FakeCore(
             [
