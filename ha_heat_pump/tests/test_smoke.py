@@ -102,7 +102,7 @@ class WidgetSmokeTests(unittest.TestCase):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn(
             ".hp-fragment-compressor .hp-hero { width: 100%; height: 100%; "
-            "box-sizing: border-box; color: #fff; background: var(--accent-3); }",
+            "box-sizing: border-box; color: #fff; background: var(--accent-3-soft); }",
             client,
         )
         self.assertIn(
