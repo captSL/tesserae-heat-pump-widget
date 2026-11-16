@@ -98,6 +98,10 @@ class WidgetSmokeTests(unittest.TestCase):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn("`is-bleed hp-fragment-${fragment}`", client)
 
+    def test_fragment_panels_use_square_corners(self):
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn('.hp[class*="hp-fragment-"] { --radius-1: 0px; }', client)
+
     def test_compressor_fragment_keeps_green_surface_and_white_text(self):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn(
