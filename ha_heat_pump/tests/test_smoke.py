@@ -122,6 +122,18 @@ class WidgetSmokeTests(unittest.TestCase):
             client,
         )
 
+    def test_monochrome_option_uses_grayscale_surfaces_and_fills(self):
+        manifest = json.loads((PLUGIN_DIR / "plugin.json").read_text(encoding="utf-8"))
+        options = {option["name"]: option for option in manifest["cell_options"]}
+        self.assertFalse(options["monochrome"]["default"])
+        self.assertTrue(options["monochrome"]["advanced"])
+
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn('options.monochrome === true || options.monochrome === "true"', client)
+        self.assertIn(".hp-monochrome.hp-fragment-compressor .hp-hero { color: #fff; background: #444; }", client)
+        self.assertIn(".hp-monochrome .hp-reading-value,\n    .hp-monochrome .hp-energy-card strong { color: #111; }", client)
+        self.assertIn(".hp-monochrome .hp-energy-water { background: #ccc; }", client)
+
     def test_fetch_maps_entities_and_daily_period_counters(self):
         core = FakeCore(
             [

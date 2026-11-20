@@ -134,6 +134,14 @@
       "advanced": true
     },
     {
+      "name": "monochrome",
+      "type": "boolean",
+      "label": "Monochrome display",
+      "help": "Use grayscale-optimized fills and status colors on monochrome displays.",
+      "default": false,
+      "advanced": true
+    },
+    {
       "name": "label",
       "type": "string",
       "label": "Title",

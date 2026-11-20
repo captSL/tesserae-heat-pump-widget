@@ -26,8 +26,10 @@ Optional entity selectors can be left blank. Heating and hot-water temperatures 
 | Heating / hot-water modes | Optional `climate` / `water_heater` |
 | Total, heating, hot-water daily electricity | Optional `sensor` counters |
 | Overall seasonal performance | Optional `sensor` |
-| Show heating / hot-water panels, yesterday, temperature gauge, overall SPF | Widget display settings |
+| Show heating / hot-water panels, yesterday, temperature gauge, overall SPF, monochrome display | Widget display settings |
 | Title | Optional label |
+
+Enable **Monochrome display** for grayscale panels. It uses a dark compressor tile with white text, gray temperature fills, and subtly differentiated gray energy cards.
 
 ## Local development
 

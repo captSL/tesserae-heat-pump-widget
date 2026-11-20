@@ -118,6 +118,8 @@ export default function render(shadow, ctx) {
   const showHotWater = options.show_hot_water !== false && options.show_hot_water !== "false";
   const showYesterday = options.show_yesterday !== false && options.show_yesterday !== "false";
   const showOverallSpf = options.show_overall_spf !== false && options.show_overall_spf !== "false";
+  const monochrome = options.monochrome === true || options.monochrome === "true";
+  const monochromeClass = monochrome ? "hp-monochrome" : "";
   const showTemperatureGauge = options.show_temperature_gauge === true
     || options.show_temperature_gauge === "true";
   const includeHeating = fragment === "heating" || (showHeating && fragment === "full");
@@ -195,6 +197,22 @@ export default function render(shadow, ctx) {
     .hp-fragment-compressor .hp-hero { width: 100%; height: 100%; box-sizing: border-box; color: #fff; background: var(--accent-3-soft); }
     .hp-fragment-compressor .hp-hero .hp-hero-label,
     .hp-fragment-compressor .hp-hero .hp-hero-spf-value { color: #fff; }
+    .hp-monochrome.hp-fragment-compressor .hp-hero { color: #fff; background: #444; }
+    .hp-monochrome .hp-state { color: #fff; }
+    .hp-monochrome .hp-reading { color: #111; background: #eee; }
+    .hp-monochrome .hp-reading-label,
+    .hp-monochrome .hp-energy-label,
+    .hp-monochrome .hp-yesterday,
+    .hp-monochrome .hp-temperature-scale,
+    .hp-monochrome .hp-reading-mode-label { color: #444; }
+    .hp-monochrome .hp-reading-value,
+    .hp-monochrome .hp-energy-card strong { color: #111; }
+    .hp-monochrome .hp-reading-mode i { background: #555 !important; }
+    .hp-monochrome .hp-reading--heating .hp-temperature-fill { background: #555 !important; }
+    .hp-monochrome .hp-reading--water .hp-temperature-fill { background: #999 !important; }
+    .hp-monochrome .hp-energy-total { background: #eee; }
+    .hp-monochrome .hp-energy-heating { background: #ddd; }
+    .hp-monochrome .hp-energy-water { background: #ccc; }
     .hp-fragment-total_energy .hp-energy-card,
     .hp-fragment-heating_energy .hp-energy-card,
     .hp-fragment-hot_water_energy .hp-energy-card { display: flex; width: 100%; height: 100%; box-sizing: border-box; }
@@ -380,7 +398,7 @@ export default function render(shadow, ctx) {
   shadow.innerHTML = `
     ${stylesheet}
     <style>${layout}</style>
-    <div class="w hp hp-${size} ${fragmentClasses}" data-widget="ha_heat_pump">
+    <div class="w hp hp-${size} ${monochromeClass} ${fragmentClasses}" data-widget="ha_heat_pump">
       ${content}
     </div>`;
 }
