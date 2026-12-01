@@ -200,9 +200,13 @@ export default function render(shadow, ctx) {
     .hp-fragment-heating .hp-reading-label,
     .hp-fragment-heating .hp-reading-mode-label,
     .hp-fragment-hot_water .hp-reading-label,
-    .hp-fragment-hot_water .hp-reading-mode-label { font-size: calc(var(--fs-label) * 1.5); }
+    .hp-fragment-hot_water .hp-reading-mode-label { font-size: calc(var(--fs-label) * 2.25); }
+    .hp-fragment-heating .hp-reading-icon,
+    .hp-fragment-hot_water .hp-reading-icon { font-size: calc(var(--fs-label) * 1.5); }
+    .hp-fragment-heating .hp-reading-value,
+    .hp-fragment-hot_water .hp-reading-value { font-size: calc(clamp(var(--fs-lead), 5cqw, var(--fs-display)) * 1.5); }
     .hp-fragment-heating .hp-temperature-scale,
-    .hp-fragment-hot_water .hp-temperature-scale { font-size: calc(var(--fs-caption) * 1.5); }
+    .hp-fragment-hot_water .hp-temperature-scale { font-size: calc(var(--fs-caption) * 2.25); }
     .hp-monochrome.hp-fragment-compressor .hp-hero { color: #fff; background: #444; }
     .hp-monochrome .hp-state { color: #fff; }
     .hp-monochrome .hp-reading { color: #111; background: #eee; }

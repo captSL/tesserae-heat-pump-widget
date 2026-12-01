@@ -102,20 +102,26 @@ class WidgetSmokeTests(unittest.TestCase):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn('.hp[class*="hp-fragment-"] { --radius-1: 0px; }', client)
 
-    def test_temperature_fragment_labels_are_scaled_up_by_half(self):
+    def test_temperature_fragment_typography_is_enlarged(self):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn(
             ".hp-fragment-heating .hp-reading-label,\n"
             "    .hp-fragment-heating .hp-reading-mode-label,\n"
             "    .hp-fragment-hot_water .hp-reading-label,\n"
             "    .hp-fragment-hot_water .hp-reading-mode-label "
-            "{ font-size: calc(var(--fs-label) * 1.5); }",
+            "{ font-size: calc(var(--fs-label) * 2.25); }",
+            client,
+        )
+        self.assertIn(
+            ".hp-fragment-heating .hp-reading-value,\n"
+            "    .hp-fragment-hot_water .hp-reading-value "
+            "{ font-size: calc(clamp(var(--fs-lead), 5cqw, var(--fs-display)) * 1.5); }",
             client,
         )
         self.assertIn(
             ".hp-fragment-heating .hp-temperature-scale,\n"
             "    .hp-fragment-hot_water .hp-temperature-scale "
-            "{ font-size: calc(var(--fs-caption) * 1.5); }",
+            "{ font-size: calc(var(--fs-caption) * 2.25); }",
             client,
         )
 
