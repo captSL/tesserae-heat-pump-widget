@@ -197,6 +197,12 @@ export default function render(shadow, ctx) {
     .hp-fragment-compressor .hp-hero { width: 100%; height: 100%; box-sizing: border-box; color: #fff; background: var(--accent-3-soft); }
     .hp-fragment-compressor .hp-hero .hp-hero-label,
     .hp-fragment-compressor .hp-hero .hp-hero-spf-value { color: #fff; }
+    .hp-fragment-heating .hp-reading-label,
+    .hp-fragment-heating .hp-reading-mode-label,
+    .hp-fragment-hot_water .hp-reading-label,
+    .hp-fragment-hot_water .hp-reading-mode-label { font-size: calc(var(--fs-label) * 1.5); }
+    .hp-fragment-heating .hp-temperature-scale,
+    .hp-fragment-hot_water .hp-temperature-scale { font-size: calc(var(--fs-caption) * 1.5); }
     .hp-monochrome.hp-fragment-compressor .hp-hero { color: #fff; background: #444; }
     .hp-monochrome .hp-state { color: #fff; }
     .hp-monochrome .hp-reading { color: #111; background: #eee; }

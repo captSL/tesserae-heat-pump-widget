@@ -102,6 +102,23 @@ class WidgetSmokeTests(unittest.TestCase):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn('.hp[class*="hp-fragment-"] { --radius-1: 0px; }', client)
 
+    def test_temperature_fragment_labels_are_scaled_up_by_half(self):
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn(
+            ".hp-fragment-heating .hp-reading-label,\n"
+            "    .hp-fragment-heating .hp-reading-mode-label,\n"
+            "    .hp-fragment-hot_water .hp-reading-label,\n"
+            "    .hp-fragment-hot_water .hp-reading-mode-label "
+            "{ font-size: calc(var(--fs-label) * 1.5); }",
+            client,
+        )
+        self.assertIn(
+            ".hp-fragment-heating .hp-temperature-scale,\n"
+            "    .hp-fragment-hot_water .hp-temperature-scale "
+            "{ font-size: calc(var(--fs-caption) * 1.5); }",
+            client,
+        )
+
     def test_readings_use_widget_locale_and_weight_fallbacks(self):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn('const locale = ctx?.locale || "en";', client)
