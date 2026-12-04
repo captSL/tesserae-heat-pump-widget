@@ -102,6 +102,29 @@ class WidgetSmokeTests(unittest.TestCase):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn('.hp[class*="hp-fragment-"] { --radius-1: 0px; }', client)
 
+    def test_temperature_fragment_typography_is_enlarged(self):
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn(
+            ".hp-fragment-heating .hp-reading-label,\n"
+            "    .hp-fragment-heating .hp-reading-mode-label,\n"
+            "    .hp-fragment-hot_water .hp-reading-label,\n"
+            "    .hp-fragment-hot_water .hp-reading-mode-label "
+            "{ font-size: calc(var(--fs-label) * 2.25); }",
+            client,
+        )
+        self.assertIn(
+            ".hp-fragment-heating .hp-reading-value,\n"
+            "    .hp-fragment-hot_water .hp-reading-value "
+            "{ font-size: calc(clamp(var(--fs-lead), 5cqw, var(--fs-display)) * 1.5); }",
+            client,
+        )
+        self.assertIn(
+            ".hp-fragment-heating .hp-temperature-scale,\n"
+            "    .hp-fragment-hot_water .hp-temperature-scale "
+            "{ font-size: calc(var(--fs-caption) * 2.25); }",
+            client,
+        )
+
     def test_readings_use_widget_locale_and_weight_fallbacks(self):
         client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
         self.assertIn('const locale = ctx?.locale || "en";', client)
@@ -121,6 +144,18 @@ class WidgetSmokeTests(unittest.TestCase):
             "    .hp-fragment-compressor .hp-hero .hp-hero-spf-value { color: #fff; }",
             client,
         )
+
+    def test_monochrome_option_uses_grayscale_surfaces_and_fills(self):
+        manifest = json.loads((PLUGIN_DIR / "plugin.json").read_text(encoding="utf-8"))
+        options = {option["name"]: option for option in manifest["cell_options"]}
+        self.assertFalse(options["monochrome"]["default"])
+        self.assertTrue(options["monochrome"]["advanced"])
+
+        client = (PLUGIN_DIR / "client.js").read_text(encoding="utf-8")
+        self.assertIn('options.monochrome === true || options.monochrome === "true"', client)
+        self.assertIn(".hp-monochrome.hp-fragment-compressor .hp-hero { color: #fff; background: #444; }", client)
+        self.assertIn(".hp-monochrome .hp-reading-value,\n    .hp-monochrome .hp-energy-card strong { color: #111; }", client)
+        self.assertIn(".hp-monochrome .hp-energy-water { background: #ccc; }", client)
 
     def test_fetch_maps_entities_and_daily_period_counters(self):
         core = FakeCore(
