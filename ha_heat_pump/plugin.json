@@ -1,7 +1,7 @@
 {
   "tesserae_compat": "1.x",
   "name": "Home Assistant, Heat Pump",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "kind": "widget",
   "description": "Heat-pump compressor status, temperatures, and electricity consumption from Home Assistant.",
   "icon": "ph-thermometer-hot",
