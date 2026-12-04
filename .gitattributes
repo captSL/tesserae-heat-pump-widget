@@ -1,0 +1,5 @@
+# Keep development-only files out of release archives (git archive and
+# GitHub tag tarballs), so the archive holds only the plugin folder.
+# The Tesserae installer requires every top-level folder to be a plugin.
+scripts export-ignore
+docker-compose.yml export-ignore
